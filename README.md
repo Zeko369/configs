@@ -205,7 +205,8 @@ If macOS blocks changes to the vendor
 app, automatic repair requires App Management permission for the compiled
 `~/Library/Application Support/configs/helium-icons/helium-icons` helper.
 You can also [paste the PNG onto the icon in Finder’s Get Info window](https://support.apple.com/guide/mac-help/mchlp2313/mac).
-Helium Work still needs its own browser rebuild when you update its vendor base.
+See [Helium Work setup and updates](macos/helium-work.md) for the separate app,
+Developer ID signing, Apple notarization, and 1Password integration.
 
 ### Linux — three tiers
 

@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Stage and sign a separate Helium Work application bundle on macOS."""
+
+import argparse
+import mmap
+from pathlib import Path
+import plistlib
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+
+CODESIGN = "/usr/bin/codesign"
+VENDOR_ID = "net.imput.helium"
+VENDOR_REQUIREMENT = 'anchor apple generic and certificate leaf[subject.OU] = "S4Q33XPHB4"'
+WORK_ID = "local.fran.helium.work"
+WORK_NAME = "Helium Work"
+WORK_DATA = "Helium Work App"
+ICON = Path(__file__).resolve().parents[1] / "macos/icons/helium-work.png"
+
+
+def update_plist(path, changes):
+    info = plistlib.loads(path.read_bytes())
+    info.update(changes)
+    path.write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
+
+
+def framework_version(app):
+    return (app / "Contents/Frameworks/Helium Framework.framework/Versions/Current").resolve(strict=True)
+
+
+def embed_icon(app, stage):
+    with TemporaryDirectory(dir=stage) as scratch:
+        iconset = Path(scratch) / "Work.iconset"
+        iconset.mkdir()
+        for size in (16, 32, 128, 256, 512):
+            for scale, suffix in ((1, ""), (2, "@2x")):
+                pixels = str(size * scale)
+                output = iconset / f"icon_{size}x{size}{suffix}.png"
+                subprocess.run(["/usr/bin/sips", "-z", pixels, pixels, ICON, "--out", output],
+                               check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["/usr/bin/iconutil", "-c", "icns", "-o",
+                        app / "Contents/Resources/app.icns", iconset], check=True)
+
+
+def prepare(source, stage, app):
+    source = source.resolve(strict=True)
+    if not stage.is_dir() or any(stage.iterdir()) or stage.is_relative_to(source):
+        raise ValueError("Use an empty staging directory outside the source app.")
+    source_info = plistlib.loads((source / "Contents/Info.plist").read_bytes())
+    if source_info.get("CFBundleIdentifier") != VENDOR_ID:
+        raise ValueError("The source must be the vendor Helium application.")
+
+    with TemporaryDirectory(dir=stage) as scratch:
+        candidate = Path(scratch) / app.name
+        customize_copy(source, candidate)
+        candidate.rename(app)
+    print(f"Prepared Helium {source_info['CFBundleShortVersionString']} at {app}")
+
+
+def customize_copy(source, app):
+    subprocess.run(["/usr/bin/ditto", "--norsrc", "--qtn", source, app], check=True)
+    subprocess.run([CODESIGN, "--verify", "--deep", "--strict", f"-R={VENDOR_REQUIREMENT}", app], check=True)
+    version = framework_version(app)
+    contents = app / "Contents"
+    info_path = contents / "Info.plist"
+    info = plistlib.loads(info_path.read_bytes())
+    info.update(CFBundleIdentifier=WORK_ID, CFBundleDisplayName=WORK_NAME, CFBundleName=WORK_NAME,
+                CrProductDirName=WORK_DATA, CFBundleIconFile="app.icns")
+    info.pop("CFBundleIconName", None)
+    info_path.write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
+    (contents / "embedded.provisionprofile").unlink(missing_ok=True)
+
+    for path in (contents / "Resources").glob("*.lproj/InfoPlist.strings"):
+        xml = subprocess.check_output(["/usr/bin/plutil", "-convert", "xml1", "-o", "-", path])
+        localized = plistlib.loads(xml)
+        names = localized.keys() & {"CFBundleName", "CFBundleDisplayName"}
+        if names:
+            localized.update(dict.fromkeys(names, WORK_NAME))
+            path.write_bytes(plistlib.dumps(localized, fmt=plistlib.FMT_BINARY))
+
+    for helper in (version / "Helpers").glob("*.app"):
+        plist = helper / "Contents/Info.plist"
+        helper_id = plistlib.loads(plist.read_bytes())["CFBundleIdentifier"]
+        if not helper_id.startswith(VENDOR_ID + "."):
+            raise ValueError(f"Unexpected helper bundle ID in {helper.name}: {helper_id}")
+        update_plist(plist, {"CFBundleIdentifier": WORK_ID + helper_id[len(VENDOR_ID):]})
+    update_plist(version / "Resources/Info.plist", {"CFBundleIdentifier": WORK_ID + ".framework"})
+
+    # A separate service name keeps the browser's existing Keychain encryption isolated.
+    original = b"Helium Storage Key\0"
+    replacement = b"Helium Work OS Key\0"
+    assert len(original) == len(replacement)
+    with (version / "Helium Framework").open("r+b") as file, mmap.mmap(file.fileno(), 0) as binary:
+        start = binary.find(original)
+        if start < 0 or binary.find(original, start + len(original)) != -1:
+            raise ValueError("Unsupported Helium build: expected one exact storage service string.")
+        binary[start:start + len(original)] = replacement
+
+    embed_icon(app, app.parent)
+
+
+def sign(stage, app, identity):
+    if app.is_symlink():
+        raise ValueError("The staged application must be a directory inside staging.")
+    info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+    if info.get("CFBundleIdentifier") != WORK_ID or info.get("CrProductDirName") != WORK_DATA:
+        raise ValueError("The staging directory must contain a prepared Helium Work bundle.")
+    identities = subprocess.check_output(["/usr/bin/security", "find-identity", "-v", "-p", "codesigning"],
+                                         text=True)
+    fingerprints = re.findall(r'\b([A-F0-9]{40}) "Developer ID Application:', identities)
+    identity = identity.upper()
+    if identity not in fingerprints:
+        raise ValueError("Supply a usable Developer ID Application certificate fingerprint.")
+
+    version = framework_version(app)
+    if not version.is_relative_to(app):
+        raise ValueError("The framework must be inside the staged bundle.")
+    sparkle = version / "Frameworks/Sparkle.framework"
+    framework = app / "Contents/Frameworks/Helium Framework.framework"
+    entitlements = plistlib.loads(subprocess.check_output(
+        [CODESIGN, "-d", "--entitlements", ":-", app], stderr=subprocess.DEVNULL))
+    for vendor_entitlement in ("com.apple.application-identifier",
+                               "com.apple.developer.web-browser.public-key-credential",
+                               "keychain-access-groups"):
+        entitlements.pop(vendor_entitlement, None)
+
+    parts = [*sorted((version / "Libraries").glob("*.dylib")),
+             sparkle / "Versions/Current/Autoupdate", sparkle / "Versions/Current/Updater.app", sparkle,
+             *sorted(path for path in (version / "Helpers").iterdir() if not path.is_symlink()), framework]
+    if any(not part.resolve(strict=True).is_relative_to(app) for part in parts):
+        raise ValueError("Every signed component must be inside the staged application.")
+    common = [CODESIGN, "--force", "--sign", identity, "--timestamp"]
+    for part in parts:
+        subprocess.run([*common, "--preserve-metadata=flags,entitlements", part], check=True)
+    with TemporaryDirectory(dir=stage) as scratch:
+        path = Path(scratch) / "entitlements.plist"
+        path.write_bytes(plistlib.dumps(entitlements))
+        subprocess.run([*common, "--preserve-metadata=flags", "--entitlements", path, app], check=True)
+    subprocess.run([CODESIGN, "--verify", "--deep", "--strict", app], check=True)
+    print(f"Signed and verified {app}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    prep = commands.add_parser("prepare", help="Copy vendor Helium into an empty staging directory")
+    prep.add_argument("stage", type=Path)
+    prep.add_argument("--source", type=Path, default=Path("/Applications/Helium.app"))
+    signing = commands.add_parser("sign", help="Sign a prepared bundle with a local Developer ID identity")
+    signing.add_argument("stage", type=Path)
+    signing.add_argument("--identity", required=True, help="Developer ID Application certificate fingerprint")
+    args = parser.parse_args()
+    stage = args.stage.resolve(strict=True)
+    app = stage / f"{WORK_NAME}.app"
+    if args.command == "prepare":
+        prepare(args.source, stage, app)
+    else:
+        sign(stage, app, args.identity)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+        sys.exit(f"Helium Work: {error}")
