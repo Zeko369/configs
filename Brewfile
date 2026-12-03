@@ -96,7 +96,6 @@ brew 'max-sixty/worktrunk/wt'
 # ============================================
 # Cloud / Infra
 # ============================================
-brew 'doctl'                 # DigitalOcean CLI
 brew 'cloudflared'           # Cloudflare tunnel
 brew 'rclone'                # Cloud storage sync
 brew 'helm'                  # Kubernetes package manager
