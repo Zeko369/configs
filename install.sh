@@ -159,6 +159,13 @@ if [ -f "$CONFIGS_DIR/codex/config.toml" ]; then
   fi
 fi
 
+# Rex config
+if [ -f "$CONFIGS_DIR/rex/init.lua" ]; then
+  REX_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/rex"
+  mkdir -p "$REX_DIR"
+  create_optional_symlink "$CONFIGS_DIR/rex/init.lua" "$REX_DIR/init.lua"
+fi
+
 # Ghostty config (macOS: ~/Library/Application Support/com.mitchellh.ghostty/config)
 # Ghostty config (Linux: ~/.config/ghostty/config)
 if [ -f "$CONFIGS_DIR/ghostty_config" ]; then
