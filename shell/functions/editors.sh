@@ -73,7 +73,6 @@ zc() {
 alias cc='claude-cliproxy --dangerously-skip-permissions'
 alias ccw='claude-work --dangerously-skip-permissions'
 alias ccwd='claude-work-direct --dangerously-skip-permissions'
-alias ca='cursor-agent'
 alias cx='codex-cliproxy --dangerously-bypass-approvals-and-sandbox'
 alias cxd='codex-direct --dangerously-bypass-approvals-and-sandbox'
 alias oc='opencode'

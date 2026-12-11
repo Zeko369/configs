@@ -275,8 +275,7 @@ See [mise's automatic tool updates](https://mise.jdx.dev/dev-tools/#automatic-to
 
 Mise installs the vendor binaries for Claude Code, Grok Build, and Antigravity
 CLI. The shared config disables their built-in updates. Grok follows xAI's
-unified release feed and uses the `grok` command. Cursor's `agent` and
-`cursor-agent` commands use the separate Cursor install.
+unified release feed and uses the `grok` command.
 
 After switching from a vendor installer, use `type -a claude grok agy` to
 check which command wins. Remove the old Grok binary directory from shell

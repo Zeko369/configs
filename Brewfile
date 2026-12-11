@@ -169,7 +169,6 @@ cask '1password-cli'
 # codex CLI moved to mise.toml as "npm:@openai/codex" (cross-platform; brew cask lagged releases)
 cask 'chatgpt'
 cask 'cursor'
-# cask 'cursor-cli'
 cask 'opencode-desktop'
 cask 'cyberduck'
 cask 'font-fira-code-nerd-font'
