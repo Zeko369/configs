@@ -115,6 +115,19 @@ alias mini="mi && ni"
 alias om='overmind'
 
 # ============================================
+# Rex
+# ============================================
+if [[ "$OSTYPE" == "darwin"* ]]; then
+  alias rex.='rex_here'
+  rex_here() {
+    local session_id
+    session_id=$(command rex new -c "$PWD" "$@") || return
+    command open -a Rex || return
+    command rex do session.select "session_id=$session_id"
+  }
+fi
+
+# ============================================
 # Tmux
 # ============================================
 alias ta='tmux attach -t'
