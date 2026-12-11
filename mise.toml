@@ -58,6 +58,7 @@ antigravity-cli = { version = "latest", auto_update = "6h" } # agy
 "npm:btca" = { version = "latest", auto_update = "24h" } # BTCA CLI
 "npm:agent-browser" = { version = "latest", auto_update = "24h" } # Chrome automation
 "pipx:claude-monitor" = { version = "latest", auto_update = "24h" }
+gcloud = "594.0.1"
 
 # The stock mise grok entry follows the standalone 1.x feed.
 # xAI publishes the unified Cursor/Grok build with per-platform checksums.
