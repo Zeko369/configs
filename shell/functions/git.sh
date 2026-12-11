@@ -50,9 +50,62 @@ alias gstp='git stash pop'
 # GitHub CLI
 alias pr='gh pr view --web'
 alias prcp='gh pr view --json '\''url'\'' | jq -r '\''.url'\'' | pbcopy'
-alias repo='gh repo view --web'
 alias acts='gh pr checks -w'
 alias gcopr='gh pr checkout'
+
+function git_repo_url() {
+  local remote host repo_path scheme=https
+  remote=$(command git remote get-url origin) || return
+
+  case $remote in
+    https://*/*|http://*/*|ssh://*/*)
+      scheme=${remote%%://*}
+      remote=${remote#*://}
+      host=${remote%%/*}
+      repo_path=${remote#*/}
+      ;;
+    *://*) ;;
+    *:*)
+      host=${remote%%:*}
+      repo_path=${remote#*:}
+      ;;
+  esac
+
+  host=${host##*@}
+  if [[ $scheme == ssh ]]; then
+    scheme=https
+    if [[ $host == *:* && $host != *']' ]]; then
+      host=${host%:*}
+    fi
+  fi
+
+  repo_path=${repo_path%%[?#]*}
+  repo_path=${repo_path%/}
+  repo_path=${repo_path%.git}
+  if [[ -z $host || $host == *[/?#[:space:]]* || $repo_path != ?*/?* || $repo_path == /* || $repo_path == *[[:space:]]* ]]; then
+    print -u2 'Expected a repository URL in the origin remote.'
+    return 1
+  fi
+
+  printf '%s://%s/%s\n' "$scheme" "$host" "$repo_path"
+}
+
+unalias repo 2>/dev/null || true
+function repo() {
+  local url
+  url=$(git_repo_url) || return
+  if [[ $OSTYPE == darwin* ]]; then
+    command open "$url"
+  else
+    command xdg-open "$url"
+  fi
+}
+
+function repocp() {
+  local url
+  url=$(git_repo_url) || return
+  printf '%s' "$url" | pbcopy
+}
 
 # ============================================
 # Temporary commits
