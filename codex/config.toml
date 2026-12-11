@@ -6,13 +6,14 @@ notify = [
   "/Users/fran/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
   "turn-ended"
 ]
-service_tier = "fast"
+service_tier = "default"
 plan_mode_reasoning_effort = "xhigh"
 approval_policy = "never"
 approvals_reviewer = "user"
 default_permissions = ":workspace"
 model_reasoning_effort = "xhigh"
 suppress_unstable_features_warning = true
+daybreak = false
 
 [agents]
 max_threads = 32
@@ -287,8 +288,8 @@ NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
 NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
 NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = ""
 BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
-BROWSER_USE_CODEX_APP_VERSION = "26.1120.41243"
-NODE_REPL_TRUSTED_SERVICES = '{"browser":"/Users/fran/.codex/plugins/cache/openai-bundled/browser/26.1120.41243/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
+BROWSER_USE_CODEX_APP_VERSION = "26.1201.41126"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"/Users/fran/.codex/plugins/cache/openai-bundled/browser/26.1201.41126/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
 SKY_CUA_SERVICE_PATH = "/Users/fran/.codex/computer-use/Codex Computer Use.app"
 CODEX_CLI_PATH = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
 NODE_REPL_LAZY_TRUSTED_WORKER = "0"
@@ -310,10 +311,6 @@ url = "http://127.0.0.1:54239/mcp-proxy/unidy-dashboard"
 
 [mcp_servers.unidy-dashboard.http_headers]
 Authorization = "Bearer udt_CnD5J2Xbma3k1bCrTynH1ChGxfiLmo2MJtwDmUKU"
-
-[mcp_servers.medapp]
-url = "https://stdigital.app/mcp"
-oauth_resource = "https://stdigital.app/mcp"
 
 [features]
 multi_agent = true
@@ -337,6 +334,7 @@ status_line = [
 ]
 status_line_use_colors = true
 screen_reader_detection_done = true
+collapse_turn_details = true
 
   [tui.model_availability_nux]
   "gpt-5.5" = 4
@@ -530,6 +528,12 @@ trust_level = "trusted"
 [projects."/Users/fran/home-assistant"]
 trust_level = "trusted"
 
+[projects."/Users/fran/code/racy"]
+trust_level = "trusted"
+
+[projects."/Users/fran/work/executor"]
+trust_level = "trusted"
+
 [model_providers.cliproxy]
 name = "Home CLIProxyAPI"
 base_url = "https://cliproxy.taila797.ts.net/v1"
@@ -541,3 +545,18 @@ supports_standalone_web_search = true
 command = "/Users/fran/.config/cliproxy/token"
 timeout_ms = 5000
 refresh_interval_ms = 300000
+
+[projects."/Users/fran/t3-management"]
+trust_level = "trusted"
+
+[projects."/Users/fran/code/opgate"]
+trust_level = "trusted"
+
+[projects."/Users/fran/work/executor-sandbox"]
+trust_level = "trusted"
+
+[projects."/Users/fran/code/advent-of-code"]
+trust_level = "trusted"
+
+[projects."/Users/fran/code/zboard"]
+trust_level = "trusted"
