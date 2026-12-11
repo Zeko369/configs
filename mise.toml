@@ -83,7 +83,7 @@ experimental = true
 task.run_auto_install = false
 
 # Keep the release-age safety delay globally, but let fast-moving agent CLIs update immediately.
-minimum_release_age_excludes = ["npm:@opencode/cli", "npm:@openai/codex", "npm:@earendil-works/pi-coding-agent"]
+minimum_release_age_excludes = ["npm:@opencode/cli", "npm:@openai/codex", "npm:@earendil-works/pi-coding-agent", "antigravity-cli"]
 
 # Auto-create venvs with uv
 python.uv_venv_auto = true

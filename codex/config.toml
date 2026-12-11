@@ -1,12 +1,12 @@
 model_provider = "openai"
-model = "gpt-6.2-sol"
+model = "gpt-6.3-astra"
 personality = "friendly"
 check_for_update_on_startup = false
 notify = [
   "/Users/fran/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
   "turn-ended"
 ]
-service_tier = "default"
+service_tier = "fast"
 plan_mode_reasoning_effort = "xhigh"
 approval_policy = "never"
 approvals_reviewer = "user"
