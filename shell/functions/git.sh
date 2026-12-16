@@ -9,23 +9,30 @@ alias ga.='git add .'
 alias gc='git commit --verbose'
 alias gcm='git checkout $(git_main_branch)'
 function gco() {
+  local branch wt_path answer
   if [[ $# -eq 0 ]]; then
-    local branch=$(git branch -a | fzf --height 40% --reverse | sed 's/^[*+ ]*//' | sed 's|remotes/origin/||')
-    if [[ -n "$branch" ]]; then
-      local wt_path=$(git worktree list --porcelain | awk -v b="$branch" '/^worktree /{p=$2} /^branch refs\/heads\//{if($2 == "refs/heads/" b) print p}')
-      if [[ -n "$wt_path" ]]; then
-        echo "Branch '$branch' is already checked out in worktree: $wt_path"
-        printf "CD into that directory? [Y/n] "
-        read -r answer
-        if [[ -z "$answer" || "$answer" =~ ^[Yy]$ ]]; then
-          cd "$wt_path"
-          return
-        fi
-      fi
-      git checkout "$branch"
-    fi
+    branch=$(git branch -a | fzf --height 40% --reverse | sed 's/^[*+ ]*//' | sed 's|remotes/origin/||')
+    [[ -n "$branch" ]] || return 0
+  elif [[ $# -eq 1 && "$1" != -* ]]; then
+    branch=$1
   else
     git checkout "$@"
+    return
+  fi
+
+  wt_path=$(git worktree list --porcelain 2>/dev/null | awk -v ref="refs/heads/$branch" '
+    /^worktree / { sub(/^worktree /, ""); path = $0 }
+    $1 == "branch" && $2 == ref { print path; exit }
+  ')
+  if [[ -n "$wt_path" && ! "$wt_path" -ef "$(git rev-parse --show-toplevel)" ]]; then
+    echo "Branch '$branch' is already checked out in worktree: $wt_path"
+    printf "CD into that directory? [Y/n] "
+    read -r answer || return 1
+    if [[ -z "$answer" || "$answer" =~ ^[Yy]$ ]]; then
+      cd "$wt_path"
+    fi
+  else
+    git checkout "$branch"
   fi
 }
 alias gco.='git checkout .'
