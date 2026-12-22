@@ -113,6 +113,7 @@ brew 'fastfetch'             # System info
 # yt-dlp moved to mise.toml so it can use the existing Node runtime instead of Homebrew's Deno dependency
 
 # Browsers
+cask 'ardia'
 cask 'firefox'
 cask 'google-chrome', args: { require_sha: false }
 cask 'google-chrome@dev', args: { require_sha: false }
@@ -186,7 +187,6 @@ cask 't3-code@nightly', pin: true # Use T3's built-in updater.
 cask 'codexbar'
 
 # CAD / 3D
-cask 'autodesk-fusion', args: { require_sha: false }
 cask 'blender'
 cask 'freecad'
 cask 'kicad'
