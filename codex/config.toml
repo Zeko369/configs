@@ -288,11 +288,14 @@ NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
 NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
 NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = ""
 BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
-BROWSER_USE_CODEX_APP_VERSION = "26.1201.41126"
-NODE_REPL_TRUSTED_SERVICES = '{"browser":"/Users/fran/.codex/plugins/cache/openai-bundled/browser/26.1201.41126/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
+BROWSER_USE_CODEX_APP_VERSION = "26.1212.21740"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"/Users/fran/.codex/plugins/cache/openai-bundled/browser/26.1212.21740/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
 SKY_CUA_SERVICE_PATH = "/Users/fran/.codex/computer-use/Codex Computer Use.app"
 CODEX_CLI_PATH = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
 NODE_REPL_LAZY_TRUSTED_WORKER = "0"
+SKY_ENABLE_AUDIO = "1"
+NODE_REPL_ENABLE_AUDIO = "1"
+SKY_AUDIO_MODEL_ALLOWLIST = '["gpt-6.3-astra"]'
 
 [mcp_servers.computer-use]
 command = "./Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient"
@@ -311,6 +314,10 @@ url = "http://127.0.0.1:54239/mcp-proxy/unidy-dashboard"
 
 [mcp_servers.unidy-dashboard.http_headers]
 Authorization = "Bearer udt_CnD5J2Xbma3k1bCrTynH1ChGxfiLmo2MJtwDmUKU"
+
+[mcp_servers.solidcraft]
+command = "/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli"
+args = ["mcp"]
 
 [features]
 multi_agent = true
@@ -559,4 +566,13 @@ trust_level = "trusted"
 trust_level = "trusted"
 
 [projects."/Users/fran/code/zboard"]
+trust_level = "trusted"
+
+[projects."/Users/fran/work/load-testing"]
+trust_level = "trusted"
+
+[projects."/Users/fran/work/claudia"]
+trust_level = "trusted"
+
+[projects."/Users/fran/code/invoice-tracker"]
 trust_level = "trusted"
