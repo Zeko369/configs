@@ -15,6 +15,53 @@ To open dev tools, open the command bar and type "open console"
   :root {}
 }
 
-.PinnedThreadListItem-module__heading {
+/*
+Pinned chats: hide the name, and move what else sits in that row (mute icon,
+unread dot, unread count) onto the avatar's top right corner.
+*/
+.PinnedThreadListItem-module__title {
   display: none;
+}
+
+.PinnedThreadListItem-module__wrapper {
+  --pinned-avatar-top: 12px; /* the wrapper's own top padding */
+}
+
+body.compact-chat-list .PinnedThreadListItem-module__wrapper {
+  --pinned-avatar-top: 8px;
+}
+
+.PinnedThreadListItem-module__heading {
+  position: absolute;
+  top: calc(var(--pinned-avatar-top) + 5px);
+  right: calc(50% - 2px - var(--pinned-avatar-size) / 2);
+  width: auto;
+  transform: translateY(-50%);
+}
+
+/* That corner is taken by a message bubble, count badge, typing dots or checkbox: go bottom right */
+.PinnedThreadListItem-module__bubblesContainer:not(:empty) + .PinnedThreadListItem-module__heading {
+  top: calc(var(--pinned-avatar-top) + var(--pinned-avatar-size) - 5px);
+}
+
+/* Pill behind the mute icon, so it stays readable on top of a photo */
+.PinnedThreadListItem-module__heading:has(> .PinnedThreadListItem-module__muteIcon) {
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--preview-bg-color);
+  color: var(--preview-fg-color);
+  box-shadow: 0 0 0 0.5px var(--preview-border-color), var(--preview-shadow);
+}
+
+.PinnedThreadListItem-module__unreadIndicator {
+  width: 10px;
+  height: 10px;
+}
+
+/* Muted chats use the background color for the dot, which vanishes on the pill */
+.PinnedThreadListItem-module__heading:has(> .PinnedThreadListItem-module__muteIcon) > .PinnedThreadListItem-module__unreadIndicator {
+  width: 6px;
+  height: 6px;
+  margin-left: 3px;
+  background: currentColor;
 }

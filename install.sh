@@ -313,6 +313,8 @@ if [ -f "$CONFIGS_DIR/opencode/opencode.jsonc" ]; then
 fi
 
 # Beeper custom CSS
+# Copied, not symlinked: Beeper (since ~4.3) resolves symlinks and silently ignores
+# files outside its own data folder. Re-run this after editing the repo copy.
 if [ -f "$CONFIGS_DIR/beeper/custom.css" ]; then
   if [ "$OS" = "macos" ]; then
     BEEPER_DIR="$HOME/Library/Application Support/BeeperTexts"
@@ -320,7 +322,16 @@ if [ -f "$CONFIGS_DIR/beeper/custom.css" ]; then
     BEEPER_DIR="$HOME/.config/BeeperTexts"
   fi
   mkdir -p "$BEEPER_DIR"
-  create_optional_symlink "$CONFIGS_DIR/beeper/custom.css" "$BEEPER_DIR/custom.css"
+  BEEPER_CSS="$BEEPER_DIR/custom.css"
+  if [ -L "$BEEPER_CSS" ]; then
+    rm "$BEEPER_CSS"
+  elif [ -f "$BEEPER_CSS" ] && ! cmp -s "$CONFIGS_DIR/beeper/custom.css" "$BEEPER_CSS"; then
+    BEEPER_CSS_BACKUP="${BEEPER_CSS}.backup.$(date +%Y%m%d_%H%M%S)"
+    warn "Backing up: $BEEPER_CSS → $BEEPER_CSS_BACKUP"
+    mv "$BEEPER_CSS" "$BEEPER_CSS_BACKUP"
+  fi
+  info "Copying Beeper custom CSS: $BEEPER_CSS"
+  cp "$CONFIGS_DIR/beeper/custom.css" "$BEEPER_CSS"
 fi
 
 # ============================================
