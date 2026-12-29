@@ -64,6 +64,9 @@
 [init]
     defaultBranch = main
 
+[checkout]
+    workers = 0        # Use one worker per logical CPU
+
 # ============================================
 # Reuse recorded resolution (remembers conflict fixes)
 # ============================================
