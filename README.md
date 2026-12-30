@@ -248,7 +248,7 @@ On Linux, Codex uses `local/codex.toml`: an existing config is preserved there, 
 
 With mise **2026.10.9 or newer**, the globally symlinked `mise.toml` opts Codex,
 Claude Code, Grok Build, Antigravity CLI, OpenCode, and pi into update checks
-every 6 hours, and BTCA, agent-browser, yt-dlp, ni, wakatime, and
+every 6 hours, and BTCA, agent-browser, yt-dlp, ni, Vite+ (`vp`), wakatime, and
 claude-monitor every 24 hours. `./install.sh` sets up
 the declared user service automatically on macOS and Linux after linking the
 global config. If mise is missing or older than 2026.10.9, the installer skips

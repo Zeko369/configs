@@ -37,7 +37,7 @@ if [[ "${1:-}" == --dev ]]; then
     dust procs tokei tldr sd ouch xh zellij jaq grex jj lazydocker dive glow yj
     doggo overmind gitleaks cloudflared kubeseal doctl helm yq fastfetch wt op
     actionlint age argocd caddy go java k6 kubectl kustomize pulumi sops hunk
-    tree-sitter ni opencode vercel btca pi codex railway gt agent-browser
+    tree-sitter ni vp opencode vercel btca pi codex railway gt agent-browser
     claude claude-monitor wakatime yt-dlp diff-so-fancy membrane yaak
     docker psql ffmpeg transmission-cli rclone nmap git-lfs)
 fi

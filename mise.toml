@@ -27,6 +27,7 @@ rust = "stable"
 # Global npm packages
 # ============================================
 "npm:@antfu/ni" = { version = "latest", auto_update = "24h" } # Unified package manager (ni, nr, nx)
+"npm:vite-plus" = { version = "latest", auto_update = "24h" } # Vite+ (vp, vpx, vpr)
 "npm:vercel" = "latest"                          # Vercel CLI
 "npm:@railway/cli" = "latest"                    # Railway.app CLI
 "npm:@withgraphite/graphite-cli" = "stable"      # Graphite CLI (gt) — stacked PRs
